@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">Grand Line Archive — The Straw Hat Crew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Special+Elite&family=Bitter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   Grand Line Archive — tokens
+   ========================================================================== */
+:root{
+  --ocean-deep:   #071b30;
+  --ocean:        #0d3358;
+  --ocean-light:  #164a7d;
+  --parchment:    #efe3c6;
+  --parchment-dk: #ddc793;
+  --parchment-sh: #cbb17c;
+  --ink:          #241c10;
+  --gold:         #d4a017;
+  --gold-light:   #e9c65e;
+  --crimson:      #a6323a;
+  --crimson-dk:   #7c2229;
+
+  --font-display: 'Pirata One', serif;
+  --font-body:    'Bitter', serif;
+  --font-mono:    'Special Elite', monospace;
+
+  --radius-poster: 4px;
+}
+
+*, *::before, *::after{ box-sizing: border-box; }
+
+html{ scroll-behavior: smooth; }
+
+body{
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 20% -10%, var(--ocean-light) 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 10%, var(--ocean-light) 0%, transparent 45%),
+    linear-gradient(180deg, var(--ocean-deep) 0%, var(--ocean) 60%, var(--ocean-deep) 100%);
+  color: var(--parchment);
+  font-family: var(--font-body);
+  position: relative;
+  overflow-x: hidden;
+}
+
+::selection{ background: var(--gold); color: var(--ink); }
+
+:focus-visible{
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+/* Ambient waves (decoration) */
+.waves{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 44px);
+  opacity: .6;
+}
+
+/* Masthead */
+.masthead{
+  position: relative;
+  z-index: 1;
+  padding: 2.75rem 1.5rem 2rem;
+  text-align: center;
+  border-bottom: 3px solid var(--gold);
+  background: linear-gradient(180deg, rgba(7,27,48,.4), transparent);
+}
+
+.masthead-inner{
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .65rem;
+  position: relative;
+}
+
+.lang-toggle{
+  position: absolute;
+  top: -.5rem;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .8rem;
+  background: rgba(239,227,198,.08);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--parchment);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .18s ease, transform .18s ease;
+}
+.lang-toggle:hover{ background: rgba(212,160,23,.22); transform: translateY(-1px); }
+.lang-toggle svg{ width: 14px; height: 14px; }
+
+.strawhat-mark{
+  width: 92px;
+  height: auto;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.4));
+}
+
+.eyebrow{
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+h1{
+  margin: .1rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  letter-spacing: .03em;
+  color: var(--parchment);
+  text-shadow: 0 3px 0 rgba(0,0,0,.35);
+}
+
+.tagline{
+  margin: 0;
+  font-style: italic;
+  color: var(--parchment-sh);
+  font-size: 1rem;
+}
+
+/* Tab rail */
+.tab-rail{
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: linear-gradient(180deg, var(--ocean-deep) 0%, rgba(7,27,48,.96) 80%, rgba(7,27,48,0) 100%);
+  padding: .9rem 0 1.1rem;
+  border-bottom: 1px solid rgba(212,160,23,.35);
+}
+
+.tab-rail-scroll{
+  display: flex;
+  gap: .6rem;
+  overflow-x: auto;
+  padding: 0 1.25rem .35rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) transparent;
+}
+
+.tab-rail-scroll::-webkit-scrollbar{ height: 6px; }
+.tab-rail-scroll::-webkit-scrollbar-thumb{ background: var(--gold); border-radius: 4px; }
+
+.tab-btn{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .9rem .5rem .6rem;
+  background: rgba(239,227,198,.06);
+  border: 1px solid rgba(212,160,23,.4);
+  border-radius: 999px;
+  color: var(--parchment-sh);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+  white-space: nowrap;
+}
+
+.tab-btn .dot{
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent, var(--gold));
+  box-shadow: 0 0 0 2px rgba(0,0,0,.25) inset;
+  flex: 0 0 auto;
+}
+
+.tab-btn:hover{
+  color: var(--parchment);
+  border-color: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.tab-btn[aria-selected="true"]{
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+.tab-btn[aria-selected="true"] .dot{
+  box-shadow: 0 0 0 2px var(--ink) inset;
+}
+
+/* Panels / Wanted poster card */
+.panels{
+  position: relative;
+  z-index: 1;
+  max-width: 980px;
+  margin: 2.5rem auto 4rem;
+  padding: 0 1.25rem;
+}
+
+.panel{ display: none; }
+.panel.is-active{
+  display: block;
+  animation: panelIn .35s ease both;
+}
+
+@keyframes panelIn{
+  from{ opacity: 0; transform: translateY(8px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.poster{
+  --accent: #d4a017;
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 0;
+  background: var(--parchment);
+  color: var(--ink);
+  border-radius: var(--radius-poster);
+  box-shadow: 0 18px 45px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.06) inset;
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,.15);
+}
+
+.poster::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.08), transparent 6px),
+    linear-gradient(-90deg, rgba(0,0,0,.08), transparent 6px),
+    linear-gradient(0deg, rgba(0,0,0,.1), transparent 6px),
+    linear-gradient(180deg, rgba(0,0,0,.1), transparent 6px);
+}
+
+.poster-media{
+  position: relative;
+  background:
+    radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 35%, var(--parchment)) 0%, var(--parchment-dk) 70%);
+  padding: 1.6rem 1.4rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  border-right: 2px dashed rgba(36,28,16,.3);
+}
+
+.wanted-label{
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  letter-spacing: .12em;
+  color: var(--crimson-dk);
+  margin: 0 0 .6rem;
+}
+
+.silhouette{
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid var(--ink);
+  box-shadow: 0 6px 14px rgba(0,0,0,.35) inset, 0 4px 8px rgba(0,0,0,.3);
+  overflow: hidden;
+}
+
+.silhouette svg{ width: 68%; height: 68%; }
+
+.poster-symbol-name{
+  margin: .85rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-align: center;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.poster-alias{
+  margin: .2rem 0 0;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .05em;
+  text-align: center;
+  color: var(--crimson-dk);
+}
+
+.bounty-stamp{
+  margin-top: 1.1rem;
+  text-align: center;
+  border-top: 2px solid rgba(36,28,16,.35);
+  padding-top: .7rem;
+  width: 100%;
+}
+.bounty-stamp .label{
+  display: block;
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--crimson-dk);
+  margin-bottom: .15rem;
+}
+.bounty-stamp .amount{
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--ink);
+  transform: rotate(-3deg);
+}
+
+.poster-body{ padding: 1.9rem 2rem 2.1rem; }
+
+.poster-body h2{
+  margin: 0 0 .1rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.poster-role{
+  margin: 0 0 1.1rem;
+  font-style: italic;
+  color: var(--crimson-dk);
+  font-weight: 600;
+}
+
+.poster-quote{
+  margin: 0 0 1.3rem;
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: rgba(36,28,16,.05);
+  font-style: italic;
+  color: var(--ink);
+}
+
+.fact-grid{
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: .9rem 1.4rem;
+  margin-bottom: 1.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.fact-grid dt{
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--crimson-dk);
+  margin: 0 0 .15rem;
+}
+.fact-grid dd{
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.poster-section{ margin: 0 0 1.1rem; }
+.poster-section h3{
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--crimson-dk);
+  margin: 0 0 .35rem;
+  border-bottom: 1px solid rgba(36,28,16,.2);
+  padding-bottom: .3rem;
+}
+.poster-section p{
+  margin: 0;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.tag-row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .3rem;
+}
+.tag{
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  padding: .25rem .55rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Footer */
+.site-footer{
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 1.6rem 1rem 2.4rem;
+  color: var(--parchment-sh);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  border-top: 1px solid rgba(212,160,23,.25);
+}
+
+/* Responsive */
+@media (max-width: 720px){
+  .poster{ grid-template-columns: 1fr; }
+  .poster-media{
+    border-right: none;
+    border-bottom: 2px dashed rgba(36,28,16,.3);
+  }
+  .fact-grid{ grid-template-columns: 1fr; }
+  .lang-toggle{
+    position: static;
+    margin-top: .5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  .panel.is-active{ animation: none; }
+  .tab-btn{ transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="waves" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <button class="lang-toggle" id="langToggle" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2c2.5 2.7 4 6.2 4 10s-1.5 7.3-4 10c-2.5-2.7-4-6.2-4-10s1.5-7.3 4-10Z"/>
+      </svg>
+      <span id="langToggleLabel">Nederlands</span>
+    </button>
+    <svg class="strawhat-mark" viewBox="0 0 100 60" aria-hidden="true">
+      <ellipse cx="50" cy="42" rx="48" ry="9" fill="#241C10"/>
+      <ellipse cx="50" cy="38" rx="48" ry="9" fill="#D4A017"/>
+      <path d="M18 38 Q50 8 82 38 Q50 24 18 38 Z" fill="#E4C468"/>
+      <rect x="10" y="35" width="80" height="6" fill="#A6323A"/>
+    </svg>
+    <div class="masthead-text">
+      <p class="eyebrow" id="txtEyebrow">Marine Intelligence Division · Grand Line Archive</p>
+      <h1 id="txtTitle">The Straw Hat Crew</h1>
+      <p class="tagline" id="txtTagline">Bounty files on the most wanted pirates of the Grand Line</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-rail" aria-label="Crew members">
+  <div class="tab-rail-scroll" id="tabList" role="tablist"></div>
+</nav>
+
+<main id="tabPanels" class="panels"></main>
+
+<footer class="site-footer">
+  <p id="txtFooter">File compiled by the Grand Line Archive — an unofficial fan project set in the world of One Piece.</p>
+</footer>
+
+<script>
+"use strict";
+
+/* ==========================================================================
+   UI strings per language
+   ========================================================================== */
+const UI = {
+  en: {
+    docTitle: "Grand Line Archive — The Straw Hat Crew",
+    eyebrow: "Marine Intelligence Division · Grand Line Archive",
+    title: "The Straw Hat Crew",
+    tagline: "Bounty files on the most wanted pirates of the Grand Line",
+    tabsLabel: "Crew members",
+    wanted: "Wanted",
+    bountyLabel: "Bounty",
+    roleSuffix: "of the Straw Hat Crew",
+    originLabel: "Origin",
+    dreamLabel: "Dream",
+    devilFruitLabel: "Devil Fruit",
+    weaponLabel: "Weapon / skill",
+    dossierLabel: "Dossier",
+    traitsLabel: "Traits",
+    footer: "File compiled by the Grand Line Archive — an unofficial fan project set in the world of One Piece.",
+    langBtn: "Nederlands",
+    htmlLang: "en"
+  },
+  nl: {
+    docTitle: "Grand Line Archief — De Strohoedenbende",
+    eyebrow: "Marine Inlichtingendienst · Grand Line Archief",
+    title: "De Strohoedenbende",
+    tagline: "Opsporingsdossiers van de meest gezochte piraten van de Grand Line",
+    tabsLabel: "Bemanningsleden",
+    wanted: "Gezocht",
+    bountyLabel: "Premie",
+    roleSuffix: "van de Strohoedenbende",
+    originLabel: "Herkomst",
+    dreamLabel: "Droom",
+    devilFruitLabel: "Duivelsvrucht",
+    weaponLabel: "Wapen / vaardigheid",
+    dossierLabel: "Dossier",
+    traitsLabel: "Kenmerken",
+    footer: "Dossier samengesteld door het Grand Line Archief — niet-officieel fanproject over de wereld van One Piece.",
+    langBtn: "English",
+    htmlLang: "nl"
+  }
+};
+
+/* ==========================================================================
+   Crew data — every text field has an en/nl pair
+   ========================================================================== */
+const CREW = [
+  {
+    id: "luffy",
+    name: "Monkey D. Luffy",
+    accent: "#d4a017",
+    bounty: "3,000,000,000 berry",
+    en: {
+      alias: "\u201CStraw Hat\u201D Luffy",
+      role: "Captain",
+      origin: "Foosha Village, East Blue",
+      devilFruit: "Hito Hito no Mi, Model: Nika (rubber / mythical zoan)",
+      weapon: "His own body, stretched and reshaped through rubber powers",
+      dream: "Find the One Piece and become King of the Pirates",
+      motto: "Firmly believes a crew is only complete once everyone is free to chase their own dream.",
+      bio: "Luffy founded and captains the Straw Hat crew. As a boy he accidentally ate a mysterious fruit that turned his body to rubber, letting him stretch and later adopt entirely different fighting forms. His carefree, unshakeable outlook draws allies from across the world, and his role in several major conflicts has made him one of the most talked-about pirates of his generation.",
+      tags: ["Rubber", "Haki", "Four Emperors"]
+    },
+    nl: {
+      alias: "\u201CStrohoed\u201D Luffy",
+      role: "Kapitein",
+      origin: "Foosha Village, East Blue",
+      devilFruit: "Hito Hito no Mi, model Nika (rubber/mythische zoöide vrucht)",
+      weapon: "Eigen lichaam (rekbaar rubberen gevecht)",
+      dream: "De One Piece vinden en Piratenkoning worden",
+      motto: "Gelooft rotsvast dat een bemanning pas compleet is als iedereen zijn eigen droom mag najagen.",
+      bio: "Luffy is de oprichter en kapitein van de Strohoedenbende. Als kind at hij per ongeluk een mysterieuze vrucht die zijn lichaam eigenschappen van rubber gaf, waardoor hij kan uitrekken en later zelfs verschillende vechtvormen kan aannemen. Zijn onbezorgde, onverzettelijke karakter trekt bondgenoten aan van over de hele wereld, en zijn optreden tijdens grote conflicten heeft hem uitgegroeid tot een van de bekendste piraten van zijn generatie.",
+      tags: ["Rubber", "Haki", "Vier Keizers"]
+    }
+  },
+  {
+    id: "zoro",
+    name: "Roronoa Zoro",
+    accent: "#3b7a57",
+    bounty: "1,111,000,000 berry",
+    en: {
+      alias: "\u201CPirate Hunter\u201D Zoro",
+      role: "Swordsman",
+      origin: "Shimotsuki Village, East Blue",
+      devilFruit: "None",
+      weapon: "Three swords, including the rare black blade Enma",
+      dream: "Become the world's greatest swordsman, in honor of a late childhood friend",
+      motto: "Holds himself to a strict personal code of honor, yet somehow gets lost even in straight corridors.",
+      bio: "Before joining Luffy, Zoro worked as a bounty hunter. He fights using a unique style that wields three swords at once, one gripped between his teeth. His discipline and resolve make him the crew's unofficial second-in-command, and his running rivalry with the cook Sanji is one of the crew's longest-standing jokes.",
+      tags: ["Three-Sword Style", "Haki", "Sense of direction: hopeless"]
+    },
+    nl: {
+      alias: "\u201CPiraat-jager\u201D Zoro",
+      role: "Zwaardvechter",
+      origin: "Shimotsuki Village, East Blue",
+      devilFruit: "Geen",
+      weapon: "Drie zwaarden, waaronder het zeldzame zwarte zwaard Enma",
+      dream: "De sterkste zwaardvechter ter wereld worden, als eerbetoon aan een overleden jeugdvriendin",
+      motto: "Houdt zich strikt aan zijn eigen erecode en verdwaalt met verbluffende regelmaat, zelfs in rechte gangen.",
+      bio: "Voordat hij zich bij Luffy aansloot, stond Zoro bekend als premiejager. Hij vecht met een unieke stijl waarbij hij drie zwaarden tegelijk hanteert, één ervan vastgeklemd tussen zijn tanden. Zijn discipline en vastberadenheid maken hem tot de tweede man van de bemanning, en zijn rivaliteit met de kok Sanji zorgt voor een van de terugkerende running gags aan boord.",
+      tags: ["Drie-Zwaardstijl", "Haki", "Navigatie: rampzalig"]
+    }
+  },
+  {
+    id: "nami",
+    name: "Nami",
+    accent: "#e8862f",
+    bounty: "366,000,000 berry",
+    en: {
+      alias: "\u201CCat Burglar\u201D Nami",
+      role: "Navigator",
+      origin: "Cocoyasi Village, East Blue",
+      devilFruit: "None (later wields a weather-manipulating weapon)",
+      weapon: "The Clima-Tact, a staff that can generate artificial weather",
+      dream: "Draw a complete map of the entire world",
+      motto: "Pairs a sharp eye for money with a deep-seated hatred of pirates who terrorize villages.",
+      bio: "Nami grew up in a fishing village that lived under the thumb of a pirate captain, which explains her distrust of pirates before she became one herself. As navigator, her grasp of weather patterns and ocean currents is essential to the crew, and her way with money more than once keeps the crew financially afloat.",
+      tags: ["Cartography", "Weather Science", "Negotiation"]
+    },
+    nl: {
+      alias: "\u201CKattendief\u201D Nami",
+      role: "Navigator",
+      origin: "Cocoyasi Village, East Blue",
+      devilFruit: "Geen (later gebruiker van een klimaat-gerelateerd wapen)",
+      weapon: "De Clima-Tact, een staf waarmee ze kunstmatig weer kan opwekken",
+      dream: "Een complete kaart van de hele wereld tekenen",
+      motto: "Combineert een scherp verstand voor geld met een diepgewortelde haat tegen piraten die dorpen terroriseren.",
+      bio: "Nami groeide op in een vissersdorp dat onder de duim van een piratenkapitein leefde, wat haar wantrouwen tegenover piraten verklaart voordat ze zelf lid werd. Als navigator is haar kennis van weerpatronen en zeestromingen onmisbaar voor de bemanning, en haar vaardigheid met geld zorgt er meer dan eens voor dat de bemanning financieel overeind blijft.",
+      tags: ["Cartografie", "Weerkunde", "Onderhandelen"]
+    }
+  },
+  {
+    id: "usopp",
+    name: "Usopp",
+    accent: "#7a5c3e",
+    bounty: "500,000,000 berry",
+    en: {
+      alias: "\u201CGod\u201D Usopp",
+      role: "Sniper",
+      origin: "Syrup Village, East Blue",
+      devilFruit: "None",
+      weapon: "A slingshot (Kabuto) loaded with homemade ammunition",
+      dream: "Become a brave warrior of the sea, like his father",
+      motto: "Starts every adventure terrified and somehow ends it as the one who turns the tide.",
+      bio: "Usopp was known as a child for his tall tales, but grows over the course of the journey into a resourceful inventor and reliable sniper. His fear of danger sits in constant tension with his ability to make surprisingly brave calls exactly when it matters most.",
+      tags: ["Inventor", "Precision Shooting", "Storyteller"]
+    },
+    nl: {
+      alias: "\u201CGod\u201D Usopp",
+      role: "Scherpschutter",
+      origin: "Syrup Village, East Blue",
+      devilFruit: "Geen",
+      weapon: "Katapult (Kabuto) met zelfgemaakte munitie",
+      dream: "Een dapper krijger van de zee worden, zoals zijn vader",
+      motto: "Begint elk avontuur doodsbang en eindigt het toch als degene die de doorslag geeft.",
+      bio: "Usopp werd als kind bekend om zijn overdreven verhalen, maar groeit gedurende de reis uit tot een vindingrijke uitvinder en betrouwbare scherpschutter. Zijn angst voor gevaar staat in schril contrast met zijn vermogen om, wanneer het er echt toe doet, verrassend moedige beslissingen te nemen.",
+      tags: ["Uitvinder", "Precisieschot", "Verhalenverteller"]
+    }
+  },
+  {
+    id: "sanji",
+    name: "Vinsmoke Sanji",
+    accent: "#c9a227",
+    bounty: "1,032,000,000 berry",
+    en: {
+      alias: "\u201CBlack Leg\u201D Sanji",
+      role: "Ship's Cook",
+      origin: "North Blue (raised aboard the Baratie)",
+      devilFruit: "None",
+      weapon: "His legs only — he refuses to use his hands so he won't damage them for cooking",
+      dream: "Find the All Blue, a legendary sea where all four of the world's oceans meet",
+      motto: "Treats every meal as a promise to the crew, and every woman with wildly exaggerated chivalry.",
+      bio: "Sanji worked as a cook on the floating restaurant the Baratie before joining Luffy. His fighting style, built entirely around powerful kicks, was forged through harsh training at sea, and he later turns out to descend from a genetically modified family of mercenaries. His cooking is quite literally what keeps the crew going.",
+      tags: ["Haki", "Kick-based combat", "Master chef"]
+    },
+    nl: {
+      alias: "\u201CZwarte Poot\u201D Sanji",
+      role: "Scheepskok",
+      origin: "North Blue (opgegroeid op de Baratie)",
+      devilFruit: "Geen",
+      weapon: "Uitsluitend zijn benen — hij weigert zijn handen te gebruiken om zijn kookkunst niet te beschadigen",
+      dream: "De All Blue vinden, een legendarische zee waar alle vier de wereldzeeën samenkomen",
+      motto: "Behandelt elke maaltijd als een belofte aan de bemanning en elke vrouw met overdreven galante hoffelijkheid.",
+      bio: "Sanji werkte als kok op het drijvende restaurant de Baratie voordat hij zich bij Luffy aansloot. Zijn vechtstijl, gebaseerd op krachtige traptechnieken, is voortgekomen uit een strenge training op zee en later blijkt hij ook uit een genetisch gemodificeerde familie van huurlingen te stammen. Zijn kookkunst houdt de bemanning letterlijk op de been.",
+      tags: ["Haki", "Vechtstijl: schoppen", "Keukenmeester"]
+    }
+  },
+  {
+    id: "chopper",
+    name: "Tony Tony Chopper",
+    accent: "#e8d9c0",
+    bounty: "1,000 berry",
+    en: {
+      alias: "\u201CCotton Candy Lover\u201D Chopper",
+      role: "Ship's Doctor",
+      origin: "Drum Island, Grand Line",
+      devilFruit: "Hito Hito no Mi (Human-Human Fruit) — grants a reindeer human traits",
+      weapon: "Rumble Ball, a homemade drug that lets him switch between several body forms",
+      dream: "Find a cure for every illness in the world",
+      motto: "Gets flustered by compliments, even while visibly angling for them.",
+      bio: "Chopper is a reindeer who gained the ability to think and speak like a human after eating a Devil Fruit. He was trained as a doctor by an eccentric physician on a snowbound island and is the youngest member of the crew. His shape-shifting makes him both a capable fighter and an indispensable medic on board.",
+      tags: ["Medicine", "Transformation", "Youngest crew member"]
+    },
+    nl: {
+      alias: "\u201CBonten hoed\u201D Chopper",
+      role: "Scheepsarts",
+      origin: "Drum Island, Grand Line",
+      devilFruit: "Hito Hito no Mi (mens-mens vrucht) — geeft een rendier menselijke eigenschappen",
+      weapon: "Rumble Ball, een zelfgemaakt middel waarmee hij tussen meerdere lichaamsvormen kan wisselen",
+      dream: "Een geneesmiddel vinden voor elke ziekte ter wereld",
+      motto: "Wordt in verlegenheid gebracht door complimenten, ook al doet hij overduidelijk zijn best om ze uit te lokken.",
+      bio: "Chopper is een rendier dat na het eten van een duivelsvrucht kan praten en denken als een mens. Hij werd opgeleid tot arts door een excentrieke dokter op een besneeuwd eiland en is de jongste van de bemanning. Zijn vermogen om van gedaante te wisselen maakt hem zowel een waardevolle strijder als een onmisbare medicus aan boord.",
+      tags: ["Geneeskunde", "Transformatie", "Jongste bemanningslid"]
+    }
+  },
+  {
+    id: "robin",
+    name: "Nico Robin",
+    accent: "#6b3fa0",
+    bounty: "930,000,000 berry",
+    en: {
+      alias: "\u201CDevil Child\u201D Robin",
+      role: "Archaeologist",
+      origin: "Ohara, West Blue",
+      devilFruit: "Hana Hana no Mi (Flower-Flower Fruit) — sprouts body parts on any surface",
+      weapon: "Her Devil Fruit, used to seize or restrain opponents from a distance",
+      dream: "Uncover the true history of the world, hidden in a forbidden century of records",
+      motto: "Meets danger with a calm that borders on cheerful — a survival habit from a rough past.",
+      bio: "Robin grew up on an island devoted to archaeological research into a lost century of history. Having spent years as the sole survivor of a devastating conflict, hunted the whole time, she only joins a settled crew cautiously and late. Her scholarly, multilingual background fills a gap none of the others can cover.",
+      tags: ["Ancient History", "Linguistics", "Haki"]
+    },
+    nl: {
+      alias: "\u201CDuivelskind\u201D Robin",
+      role: "Archeoloog",
+      origin: "Ohara, West Blue",
+      devilFruit: "Hana Hana no Mi (bloem-bloem vrucht) — kan lichaamsdelen laten opbloeien op elk oppervlak",
+      weapon: "Haar duivelsvrucht, waarmee ze tegenstanders op afstand kan vastgrijpen of breken",
+      dream: "De ware geschiedenis van de wereld ontcijferen, verborgen in verboden geschriften",
+      motto: "Reageert op gevaar met een kalmte die grenst aan luchtigheid, een overlevingsmechanisme uit een zwaar verleden.",
+      bio: "Robin is opgegroeid op een eiland dat gespecialiseerd was in archeologisch onderzoek naar een verloren eeuw geschiedenis. Doordat ze als enige overlevende van een verwoestend conflict jarenlang werd opgejaagd, sluit ze zich pas laat en voorzichtig aan bij een vaste bemanning. Haar talige, wetenschappelijke inslag vult de bemanning aan met kennis die de anderen missen.",
+      tags: ["Oude geschiedenis", "Linguïstiek", "Haki"]
+    }
+  },
+  {
+    id: "franky",
+    name: "Franky",
+    accent: "#3ea6c9",
+    bounty: "394,000,000 berry",
+    en: {
+      alias: "\u201CCyborg\u201D Franky",
+      role: "Shipwright",
+      origin: "South Blue",
+      devilFruit: "None",
+      weapon: "Self-built cyborg parts: fists, lasers and hidden tools built into his own body",
+      dream: "Build a ship that can sail all the way around the world",
+      motto: "Hides genuine devotion to his crew behind an over-the-top flamboyant persona.",
+      bio: "After a life-threatening accident, Franky rebuilt much of his own body as a cyborg. As shipwright, he designed the crew's current ship with a long list of hidden features, from secret storage to built-in weapons. His technical ingenuity is essential whenever the ship takes damage.",
+      tags: ["Shipbuilding", "Cyborg Engineering", "Mechanics"]
+    },
+    nl: {
+      alias: "\u201CCyborg\u201D Franky",
+      role: "Scheepstimmerman",
+      origin: "South Blue",
+      devilFruit: "Geen",
+      weapon: "Zelfgebouwde cyborg-onderdelen: vuisten, lasers en verborgen gereedschap in zijn eigen lichaam",
+      dream: "Een schip bouwen dat de hele wereld rondvaart",
+      motto: "Verbergt een oprecht hart voor zijn bemanning achter een overdreven flamboyante zelfpresentatie.",
+      bio: "Franky bouwde na een zwaar ongeval zijn eigen lichaam gedeeltelijk om tot een cyborg. Als scheepsbouwer ontwierp hij het huidige schip van de bemanning met tal van verborgen functies, van geheime opslagruimtes tot ingebouwde wapens. Zijn technische vindingrijkheid maakt hem onmisbaar telkens wanneer het schip schade oploopt.",
+      tags: ["Scheepsbouw", "Cyborgtechniek", "Werktuigbouw"]
+    }
+  },
+  {
+    id: "brook",
+    name: "Brook",
+    accent: "#cfcfcf",
+    bounty: "383,000,000 berry",
+    en: {
+      alias: "\u201CSoul King\u201D Brook",
+      role: "Musician",
+      origin: "West Blue",
+      devilFruit: "Yomi Yomi no Mi (Revive-Revive Fruit) — returned his soul to his own skeleton",
+      weapon: "A rapier concealed inside his cane",
+      dream: "Reunite with his former crew and keep an old promise to sail the seas together again",
+      motto: "Never tires of joking about being a living skeleton, whether or not anyone asked.",
+      bio: "Decades ago Brook sailed with a different crew, which was lost entirely on the Grand Line. His Devil Fruit brought his soul back to his skeleton long after his body had already decayed, leaving him to wander alone for years before meeting the Straw Hats. As a skilled swordsman and musician, he brings both combat strength and atmosphere aboard.",
+      tags: ["Swordsmanship", "Music", "Living skeleton"]
+    },
+    nl: {
+      alias: "\u201CDode zielsmuzikant\u201D Brook",
+      role: "Muzikant",
+      origin: "West Blue",
+      devilFruit: "Yomi Yomi no Mi (herrijzenis-vrucht) — bracht zijn ziel terug in een skeletlichaam",
+      weapon: "Een degen verwerkt in zijn wandelstok",
+      dream: "Zijn vroegere bemanning terugvinden en de belofte inlossen om samen weer op zee te varen",
+      motto: "Grapt onophoudelijk over zijn eigen skeletbestaan, ook wanneer niemand erom heeft gevraagd.",
+      bio: "Brook voer decennia geleden op een ander schip, dat op de Grand Line volledig verloren ging. Zijn duivelsvrucht bracht zijn geest terug naar zijn skelet, lang nadat zijn lichaam al vergaan was, waardoor hij jarenlang in eenzaamheid ronddoolde voordat hij de Strohoedenbende ontmoette. Als ervaren zwaardvechter en muzikant brengt hij zowel gevechtskracht als sfeer aan boord.",
+      tags: ["Zwaardkunst", "Muziek", "Levend skelet"]
+    }
+  },
+  {
+    id: "jinbe",
+    name: "Jinbe",
+    accent: "#1f6f8b",
+    bounty: "1,100,000,000 berry",
+    en: {
+      alias: "\u201CKnight of the Sea\u201D Jinbe",
+      role: "Helmsman",
+      origin: "Grand Line (fish-man)",
+      devilFruit: "None",
+      weapon: "Fish-Man Karate, a style that turns bodies of water into weapons",
+      dream: "A world where humans and fish-men live together as equals",
+      motto: "Weighs honor and principle above personal gain, even when the choice is a painful one.",
+      bio: "Jinbe is a fish-man and former commander who only joined the crew for good after a long stretch of internal conflict over where his loyalties lay. His experience as a helmsman and his powerful water-based fighting style make him one of the strongest and most seasoned members on board.",
+      tags: ["Fish-Man Karate", "Haki", "Former commander"]
+    },
+    nl: {
+      alias: "\u201CRidder van de Zee\u201D Jinbe",
+      role: "Stuurman",
+      origin: "Grand Line (viszeemens)",
+      devilFruit: "Geen",
+      weapon: "Visseman-karate, een vechtstijl die watermassa's als wapen gebruikt",
+      dream: "Een wereld waarin mensen en viszeemensen als gelijken samenleven",
+      motto: "Weegt eer en principes zwaarder dan persoonlijk gewin, ook als dat een pijnlijke keuze vergt.",
+      bio: "Jinbe is een viszeeman en voormalig bevelhebber die zich pas na een lange periode van interne twijfel definitief bij de bemanning voegde. Zijn ervaring als stuurman en zijn krachtige vechtstijl, gebaseerd op het manipuleren van water, maken hem tot een van de sterkste en meest ervaren leden aan boord.",
+      tags: ["Visseman-karate", "Haki", "Voormalig bevelhebber"]
+    }
+  }
+];
+
+/* ==========================================================================
+   Rendering
+   ========================================================================== */
+let currentLang = "en";
+let activeId = CREW[0].id;
+
+const tabList = document.getElementById("tabList");
+const panelsWrap = document.getElementById("tabPanels");
+
+function silhouetteSVG() {
+  return `
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="36" r="22" fill="#241c10" opacity="0.85"/>
+      <path d="M15 92 C15 60 35 50 50 50 C65 50 85 60 85 92 Z" fill="#241c10" opacity="0.85"/>
+    </svg>`;
+}
+
+function buildTab(member, index) {
+  const t = member[currentLang];
+  const btn = document.createElement("button");
+  btn.className = "tab-btn";
+  btn.type = "button";
+  btn.id = `tab-${member.id}`;
+  btn.setAttribute("role", "tab");
+  btn.setAttribute("aria-selected", member.id === activeId ? "true" : "false");
+  btn.setAttribute("aria-controls", `panel-${member.id}`);
+  btn.tabIndex = member.id === activeId ? 0 : -1;
+  btn.style.setProperty("--accent", member.accent);
+  btn.innerHTML = `<span class="dot"></span><span>${member.name}</span>`;
+  btn.addEventListener("click", () => activate(member.id));
+  return btn;
+}
+
+function buildPanel(member) {
+  const t = member[currentLang];
+  const ui = UI[currentLang];
+  const section = document.createElement("section");
+  section.className = "panel" + (member.id === activeId ? " is-active" : "");
+  section.id = `panel-${member.id}`;
+  section.setAttribute("role", "tabpanel");
+  section.setAttribute("aria-labelledby", `tab-${member.id}`);
+  section.tabIndex = 0;
+
+  section.innerHTML = `
+    <article class="poster" style="--accent:${member.accent}">
+      <div class="poster-media">
+        <p class="wanted-label">${ui.wanted}</p>
+        <div class="silhouette">${silhouetteSVG()}</div>
+        <h2 class="poster-symbol-name">${member.name}</h2>
+        <p class="poster-alias">${t.alias}</p>
+        <div class="bounty-stamp">
+          <span class="label">${ui.bountyLabel}</span>
+          <span class="amount">${member.bounty}</span>
+        </div>
+      </div>
+      <div class="poster-body">
+        <h2>${member.name}</h2>
+        <p class="poster-role">${t.role} ${ui.roleSuffix}</p>
+
+        <blockquote class="poster-quote">${t.motto}</blockquote>
+
+        <dl class="fact-grid">
+          <div><dt>${ui.originLabel}</dt><dd>${t.origin}</dd></div>
+          <div><dt>${ui.dreamLabel}</dt><dd>${t.dream}</dd></div>
+          <div><dt>${ui.devilFruitLabel}</dt><dd>${t.devilFruit}</dd></div>
+          <div><dt>${ui.weaponLabel}</dt><dd>${t.weapon}</dd></div>
+        </dl>
+
+        <div class="poster-section">
+          <h3>${ui.dossierLabel}</h3>
+          <p>${t.bio}</p>
+        </div>
+
+        <div class="poster-section">
+          <h3>${ui.traitsLabel}</h3>
+          <div class="tag-row">
+            ${t.tags.map(tag => `<span class="tag">${tag}</span>`).join("")}
+          </div>
+        </div>
+      </div>
+    </article>
+  `;
+  return section;
+}
+
+function renderAll() {
+  tabList.innerHTML = "";
+  panelsWrap.innerHTML = "";
+  CREW.forEach((member, index) => {
+    tabList.appendChild(buildTab(member, index));
+    panelsWrap.appendChild(buildPanel(member));
+  });
+}
+
+function activate(id) {
+  activeId = id;
+  tabList.querySelectorAll(".tab-btn").forEach(btn => {
+    const isMatch = btn.id === `tab-${id}`;
+    btn.setAttribute("aria-selected", String(isMatch));
+    btn.tabIndex = isMatch ? 0 : -1;
+  });
+  panelsWrap.querySelectorAll(".panel").forEach(panel => {
+    panel.classList.toggle("is-active", panel.id === `panel-${id}`);
+  });
+}
+
+function handleKeydown(e) {
+  const tabs = Array.from(tabList.querySelectorAll(".tab-btn"));
+  const currentIndex = tabs.findIndex(t => t.getAttribute("aria-selected") === "true");
+  let nextIndex = null;
+
+  if (e.key === "ArrowRight") nextIndex = (currentIndex + 1) % tabs.length;
+  if (e.key === "ArrowLeft") nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+  if (e.key === "Home") nextIndex = 0;
+  if (e.key === "End") nextIndex = tabs.length - 1;
+
+  if (nextIndex !== null) {
+    e.preventDefault();
+    const id = tabs[nextIndex].id.replace("tab-", "");
+    activate(id);
+    tabs[nextIndex].focus();
+  }
+}
+
+function applyUIStrings() {
+  const ui = UI[currentLang];
+  document.getElementById("htmlRoot").setAttribute("lang", ui.htmlLang);
+  document.getElementById("pageTitle").textContent = ui.docTitle;
+  document.getElementById("txtEyebrow").textContent = ui.eyebrow;
+  document.getElementById("txtTitle").textContent = ui.title;
+  document.getElementById("txtTagline").textContent = ui.tagline;
+  document.getElementById("txtFooter").textContent = ui.footer;
+  document.getElementById("langToggleLabel").textContent = ui.langBtn;
+  document.querySelector(".tab-rail").setAttribute("aria-label", ui.tabsLabel);
+  tabList.setAttribute("aria-label", ui.tabsLabel);
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  applyUIStrings();
+  renderAll();
+}
+
+document.getElementById("langToggle").addEventListener("click", () => {
+  setLanguage(currentLang === "en" ? "nl" : "en");
+});
+
+tabList.setAttribute("role", "tablist");
+tabList.addEventListener("keydown", handleKeydown);
+
+setLanguage("en");
+</script>
+</body>
+</html>
